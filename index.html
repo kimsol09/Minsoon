@@ -1,10 +1,1161 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ko">
-  <head>
-    <meta charset="utf-8" />
-    <title>Minsoon</title>
-  </head>
-  <body>
-    <h1>안녕하세요!</h1>
-  </body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>두근두근 교환 일기 - OUR SECRET DIARY</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css" rel="stylesheet">
+    <style>
+        /* 픽셀 폰트 유틸리티 */
+        body, .font-body, .font-jua, .font-black-han, .font-hand {
+            font-family: 'Galmuri11', 'Galmuri9', monospace !important;
+        }
+
+        /* 1. 첫 화면: 하늘색 격자무늬 배경 */
+        .cover-grid-bg {
+            background-color: #dbeafe;
+            background-image:
+                linear-gradient(to right, rgba(96, 165, 250, 0.25) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(96, 165, 250, 0.25) 1px, transparent 1px);
+            background-size: 28px 28px;
+        }
+        /* 로고 카드 입체 효과 */
+        .logo-card {
+            box-shadow: 0 12px 0 rgba(59, 130, 246, 0.18), 0 20px 35px rgba(30, 64, 175, 0.15);
+        }
+        /* 위에서 둥실 떨어지는 애니메이션 */
+        @keyframes float-down {
+            0% { opacity: 0; transform: translateY(-28px) scale(0.95); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .animate-float-down {
+            animation: float-down 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* 2. 메인 화면: 라이트 블루 도트 Y2K 데스크톱 */
+        .desktop-blue-bg {
+            background-color: #60a5fa;
+            background-image:
+                radial-gradient(rgba(255, 255, 255, 0.38) 2px, transparent 2px),
+                linear-gradient(135deg, #3b82f6 0%, #60a5fa 45%, #93c5fd 100%);
+            background-size: 20px 20px, 100% 100%;
+        }
+        .win-frame {
+            background: #f0f9ff;
+            border: 3px solid #2563eb;
+            box-shadow: 0 0 0 2px #ffffff, 6px 6px 0px rgba(30, 58, 138, 0.28);
+        }
+        .win-titlebar {
+            background: linear-gradient(90deg, #2563eb 0%, #3b82f6 55%, #60a5fa 100%);
+            border-bottom: 2px solid #2563eb;
+        }
+        .win-input {
+            background: #ffffff;
+            border: 2px solid #60a5fa;
+            color: #1e3a8a;
+        }
+        .win-input:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 2px #bfdbfe;
+        }
+        .win-tab {
+            background: #eff6ff;
+            color: #1e40af;
+            border: 2px solid #3b82f6;
+            font-weight: 700;
+        }
+        .win-tab-active {
+            background: #fde047;
+            color: #1e3a8a;
+            border-color: #1d4ed8;
+            box-shadow: 2px 2px 0 rgba(29, 78, 216, 0.25);
+        }
+        .taskbar-bg {
+            background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+            border-top: 2px solid #bfdbfe;
+        }
+        .desk-icon-box {
+            background: linear-gradient(180deg, #ffffff 0%, #dbeafe 100%);
+            border: 2px solid #ffffff;
+            box-shadow: 0 4px 8px rgba(30, 64, 175, 0.28);
+        }
+        /* 커스텀 스크롤바 */
+        .win-scroll::-webkit-scrollbar { width: 8px; }
+        .win-scroll::-webkit-scrollbar-track { background: #e0f2fe; }
+        .win-scroll::-webkit-scrollbar-thumb { background: #60a5fa; border-radius: 4px; }
+
+        /* 레코드판(LP) 회전 애니메이션 */
+        @keyframes spin-slow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .lp-spinning {
+            animation: spin-slow 4s linear infinite;
+        }
+        .lp-disc {
+            background: radial-gradient(circle, #1e293b 0%, #1e293b 28%, #0f172a 30%, #1e293b 32%, #0f172a 55%, #1e293b 57%, #0f172a 100%);
+        }
+    </style>
+</head>
+<body class="font-body overflow-hidden select-none">
+
+    <!-- ==========================================
+         1. 첫 화면: 두근두근 교환 일기 (깔끔한 대각 하단 원 배치)
+         ========================================== -->
+    <div id="coverScreen" class="cover-grid-bg fixed inset-0 z-50 flex flex-col items-center justify-center p-4 cursor-pointer transition-opacity duration-500 overflow-hidden">
+        
+        <!-- 대각선 하단(우측 하단)으로 모은 배경 장식 원들 -->
+        <div class="absolute -bottom-16 -right-16 w-64 h-64 rounded-full bg-blue-300/40 border-2 border-blue-400/50 pointer-events-none"></div>
+        <div class="absolute bottom-12 right-16 w-40 h-40 rounded-full bg-white/60 border-2 border-blue-200 pointer-events-none"></div>
+        <div class="absolute bottom-36 right-4 w-20 h-20 rounded-full bg-sky-200/70 border-2 border-blue-300/60 pointer-events-none"></div>
+        <div class="absolute bottom-6 right-52 w-14 h-14 rounded-full bg-blue-200/70 border border-blue-300 pointer-events-none"></div>
+
+        <!-- 중앙 로고 영역 -->
+        <div class="animate-float-down flex flex-col items-center text-center max-w-lg w-full z-10">
+            <div class="text-xs sm:text-sm font-bold tracking-[0.28em] text-blue-600/90 mb-3">
+                OUR SECRET DIARY
+            </div>
+
+            <!-- 흰색 둥근 로고 카드 -->
+            <div class="logo-card bg-white/95 border-4 border-blue-500 rounded-[2.2rem] px-8 sm:px-14 py-7 sm:py-9 relative w-full">
+                <!-- 카드 상단 작은 별 장식 -->
+                <span class="absolute -top-3.5 left-8 bg-yellow-300 text-blue-900 text-xs font-bold px-2.5 py-0.5 rounded-full border-2 border-blue-500">★ 2027</span>
+                
+                <div class="text-blue-500 font-bold text-sm sm:text-base mb-1">what happened today?</div>
+                <div class="font-jua text-3xl sm:text-5xl text-blue-600 leading-tight tracking-tight">
+                    두근두근<br/>
+                    <span class="text-4xl sm:text-6xl text-blue-700">교환 일기</span>
+                </div>
+
+                <!-- 하단 파란 배지 -->
+                <div class="mt-5 inline-block bg-blue-500 text-white font-bold text-xs sm:text-sm px-5 py-1.5 rounded-full shadow-md">
+                    너의 하루를 기다릴게!
+                </div>
+            </div>
+
+            <!-- 친구 이름 목록 -->
+            <div class="mt-7 text-blue-800/90 font-bold text-xs sm:text-sm tracking-wide">
+                with 이윤채 · 오승연 · 최서연 · 정미경 · 김소연
+            </div>
+
+            <!-- 화면을 클릭하기 버튼 -->
+            <button type="button" class="mt-5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm sm:text-base px-8 py-2.5 rounded-full shadow-lg border-2 border-white transition transform hover:scale-105">
+                화면을 클릭하기
+            </button>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         1.5. OTT 스타일 프로필 선택 화면
+         ========================================== -->
+    <div id="profileSelectScreen" class="desktop-blue-bg fixed inset-0 z-40 hidden flex flex-col items-center justify-center p-4 sm:p-8 overflow-y-auto">
+        <div class="max-w-3xl w-full text-center space-y-8">
+            <div class="space-y-2">
+                <div class="inline-block bg-yellow-300 text-blue-950 text-xs font-bold px-3 py-1 rounded-full border-2 border-blue-700 shadow">
+                    ★ WHO'S WRITING TODAY? ★
+                </div>
+                <h2 class="text-2xl sm:text-4xl font-bold text-white drop-shadow-[0_3px_0_rgba(30,58,138,0.5)]">
+                    누가 일기를 쓸까요?
+                </h2>
+                <p class="text-xs sm:text-sm text-sky-100 font-bold">
+                    프로필을 선택하거나 새로 만들어 입장하세요!
+                </p>
+            </div>
+
+            <!-- 프로필 카드 그리드 -->
+            <div id="ottProfileGrid" class="flex flex-wrap items-center justify-center gap-5 sm:gap-7">
+                <!-- JS로 동적 렌더링 -->
+            </div>
+
+            <div class="pt-4">
+                <button type="button" id="backFromProfileSelectBtn" class="bg-white/20 hover:bg-white/30 text-white text-xs font-bold px-5 py-2 rounded-full border-2 border-white/70 transition">
+                    ← 표지로 돌아가기
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 새 프로필 생성 모달 -->
+    <div id="createProfileModal" class="fixed inset-0 z-50 hidden bg-blue-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="win-frame rounded-2xl max-w-sm w-full overflow-hidden">
+            <div class="win-titlebar px-3 py-2 flex items-center justify-between text-white">
+                <span id="modalProfileTitle" class="text-xs font-bold">🪪 새 프로필 만들기</span>
+                <button type="button" id="closeCreateModalBtn" class="w-6 h-6 bg-sky-200 hover:bg-white text-blue-950 font-bold text-xs rounded border border-blue-700">✕</button>
+            </div>
+            <form id="modalProfileForm" class="p-4 bg-white space-y-3">
+                <input type="hidden" id="mpfEditId" value="">
+                <div>
+                    <label class="block text-xs font-bold text-blue-800 mb-1">이름 / 닉네임 *</label>
+                    <input type="text" id="mpfName" required maxlength="15" placeholder="예: 민순화" class="win-input w-full px-3 py-2 rounded-lg text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-blue-800 mb-1">한 줄 소개</label>
+                    <input type="text" id="mpfQuote" maxlength="80" placeholder="예: 예비고3 화이팅!" class="win-input w-full px-3 py-2 rounded-lg text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-xs font-bold text-blue-800 mb-1">오늘의 기분</label>
+                        <input type="text" id="mpfMood" maxlength="20" placeholder="예: 😴 졸림" class="win-input w-full px-3 py-2 rounded-lg text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-blue-800 mb-1">별명 / 키워드</label>
+                        <input type="text" id="mpfKeyword" maxlength="20" placeholder="예: #잠만보" class="win-input w-full px-3 py-2 rounded-lg text-xs">
+                    </div>
+                </div>
+                <div class="bg-sky-50 border-2 border-blue-200 rounded-lg p-2.5">
+                    <label class="block text-xs text-blue-700 font-bold mb-1">프로필 사진 (선택)</label>
+                    <input type="file" id="mpfImage" accept="image/*" class="text-xs text-blue-700 file:mr-2 file:py-1 file:px-3 file:rounded file:border-0 file:bg-blue-500 file:text-white file:font-bold">
+                </div>
+                <button id="mpfSubmitBtn" type="submit" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-2.5 rounded-lg text-sm border-2 border-blue-700">
+                    프로필 만들고 입장하기 →
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         2. 메인 화면: our_diary.exe (다크 블루 Y2K 데스크톱)
+         ========================================== -->
+    <div id="desktopScreen" class="desktop-blue-bg fixed inset-0 flex flex-col hidden overflow-hidden">
+        
+        <div class="flex-1 flex flex-col md:flex-row p-2 sm:p-4 gap-3 overflow-hidden">
+            
+            <!-- 왼쪽: 바탕화면 아이콘 목록 -->
+            <aside class="flex md:flex-col items-center justify-between md:justify-start gap-2 sm:gap-2.5 md:w-24 shrink-0 overflow-x-auto md:overflow-visible pb-1 md:pb-0">
+                <button data-tab="home" class="desk-icon flex flex-col items-center gap-1 p-1 rounded-xl hover:scale-105 transition w-16 sm:w-20 shrink-0">
+                    <span class="desk-icon-box w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center text-xl sm:text-2xl">🏠</span>
+                    <span class="text-[10px] font-bold text-white drop-shadow text-center">홈</span>
+                </button>
+                <button data-tab="profile" class="desk-icon flex flex-col items-center gap-1 p-1 rounded-xl hover:scale-105 transition w-16 sm:w-20 shrink-0">
+                    <span class="desk-icon-box w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center text-xl sm:text-2xl">🪪</span>
+                    <span class="text-[10px] font-bold text-white drop-shadow text-center leading-tight">프로필</span>
+                </button>
+                <button data-tab="view" class="desk-icon flex flex-col items-center gap-1 p-1 rounded-xl hover:scale-105 transition w-16 sm:w-20 shrink-0">
+                    <span class="desk-icon-box w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center text-xl sm:text-2xl">📁</span>
+                    <span class="text-[10px] font-bold text-white drop-shadow text-center leading-tight">친구 일기<br/>보기</span>
+                </button>
+                <button data-tab="write" class="desk-icon flex flex-col items-center gap-1 p-1 rounded-xl hover:scale-105 transition w-16 sm:w-20 shrink-0">
+                    <span class="desk-icon-box w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center text-xl sm:text-2xl">✏️</span>
+                    <span class="text-[10px] font-bold text-white drop-shadow text-center">일기 쓰기</span>
+                </button>
+                <button data-tab="music" class="desk-icon flex flex-col items-center gap-1 p-1 rounded-xl hover:scale-105 transition w-16 sm:w-20 shrink-0">
+                    <span class="desk-icon-box w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center text-xl sm:text-2xl">💿</span>
+                    <span class="text-[10px] font-bold text-white drop-shadow text-center leading-tight">오늘의<br/>노래추천</span>
+                </button>
+                <button data-tab="chat" class="desk-icon flex flex-col items-center gap-1 p-1 rounded-xl hover:scale-105 transition w-16 sm:w-20 shrink-0">
+                    <span class="desk-icon-box w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center text-xl sm:text-2xl">💬</span>
+                    <span class="text-[10px] font-bold text-white drop-shadow text-center leading-tight">단체<br/>메신저</span>
+                </button>
+                <button data-tab="album" class="desk-icon flex flex-col items-center gap-1 p-1 rounded-xl hover:scale-105 transition w-16 sm:w-20 shrink-0">
+                    <span class="desk-icon-box w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center text-xl sm:text-2xl">🖼️</span>
+                    <span class="text-[10px] font-bold text-white drop-shadow text-center">사진첩</span>
+                </button>
+
+                <!-- 좌측 하단 응원 말풍선 -->
+                <div class="hidden md:flex flex-col items-center mt-auto pt-2">
+                    <div class="bg-yellow-200 border-2 border-blue-600 text-blue-900 text-[10px] font-bold px-2.5 py-1.5 rounded-xl text-center shadow leading-tight">
+                        폐급 고3들<br/>화이팅!
+                    </div>
+                    <span class="text-2xl mt-1 drop-shadow">🐥</span>
+                </div>
+            </aside>
+
+            <!-- 중앙: MIN_SOONHWA_DIARY.EXE 메인 윈도우 창 -->
+            <main class="win-frame flex-1 rounded-2xl flex flex-col overflow-hidden min-h-0">
+                
+                <!-- 타이틀 바 -->
+                <div class="win-titlebar px-3 py-1.5 flex items-center justify-between text-white shrink-0">
+                    <div class="flex items-center gap-2 text-xs sm:text-sm font-bold tracking-wider">
+                        <span>🌟</span>
+                        <span>MIN_SOONHWA_DIARY.EXE</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button id="backToCoverBtn" title="표지로 돌아가기" class="w-6 h-6 bg-sky-200 hover:bg-white text-blue-950 font-bold text-xs rounded border border-blue-700 flex items-center justify-center">_</button>
+                        <button id="topProfileBadge" type="button" title="프로필 전환" class="px-2.5 h-6 bg-yellow-300 hover:bg-yellow-200 text-blue-950 font-bold text-[11px] rounded border border-blue-700 flex items-center cursor-pointer">😊 방문자</button>
+                        <button id="inviteBtn" title="친구 초대 링크 복사" class="w-6 h-6 bg-pink-300 hover:bg-pink-200 text-blue-950 font-bold text-xs rounded border border-blue-700 flex items-center justify-center">🔗</button>
+                    </div>
+                </div>
+
+                <!-- 상단 탭 바 -->
+                <div class="bg-blue-100/80 px-3 py-2 flex flex-wrap items-center justify-between gap-2 border-b-2 border-blue-300 shrink-0">
+                    <div class="flex flex-wrap gap-1.5">
+                        <button data-tab="view" class="tab-btn win-tab win-tab-active px-2.5 py-1 text-[11px] rounded-lg">📁 친구일기</button>
+                        <button data-tab="write" class="tab-btn win-tab px-2.5 py-1 text-[11px] rounded-lg">✏️ 일기쓰기</button>
+                        <button data-tab="music" class="tab-btn win-tab px-2.5 py-1 text-[11px] rounded-lg">💿 노래추천</button>
+                        <button data-tab="chat" class="tab-btn win-tab px-2.5 py-1 text-[11px] rounded-lg">💬 단체메신저</button>
+                        <button data-tab="home" class="tab-btn win-tab px-2.5 py-1 text-[11px] rounded-lg">🏠 홈</button>
+                        <button data-tab="profile" class="tab-btn win-tab px-2.5 py-1 text-[11px] rounded-lg">🪪 프로필</button>
+                        <button data-tab="album" class="tab-btn win-tab px-2.5 py-1 text-[11px] rounded-lg">🖼️ 사진첩</button>
+                    </div>
+                    <div class="hidden lg:block bg-white border border-blue-400 rounded-md px-3 py-0.5 text-[11px] text-blue-600 font-bold">
+                        http://soonhwa-2027.com/diary
+                    </div>
+                </div>
+
+                <!-- 윈도우 내부 컨텐츠 영역 (화이트 & 라이트 블루) -->
+                <div class="flex-1 overflow-y-auto win-scroll p-4 sm:p-6 bg-white text-blue-950">
+                    <!-- [탭 1] 홈: Update news -->
+                    <section id="tab-home" class="tab-panel hidden space-y-4">
+                        <h2 class="text-xl sm:text-2xl font-bold text-blue-700">Update news</h2>
+                        <div class="bg-sky-50 border-2 border-blue-200 rounded-xl p-4 space-y-2.5" id="updateNewsList">
+                            <p class="text-sm text-blue-500">최신 소식을 불러오는 중...</p>
+                        </div>
+                    </section>
+
+                    <!-- [탭 2] 프로필 만들기 & 친구들 프로필 -->
+                    <section id="tab-profile" class="tab-panel hidden space-y-6">
+                        <div class="max-w-xl space-y-3">
+                            <div class="flex items-center justify-between">
+                                <h2 id="profileFormHeading" class="text-xl font-bold text-blue-700">프로필 만들기</h2>
+                                <button type="button" id="cancelEditProfileBtn" class="hidden text-xs bg-sky-100 hover:bg-sky-200 text-blue-700 font-bold px-2.5 py-1 rounded border border-blue-300">수정 취소</button>
+                            </div>
+                            <form id="profileForm" class="space-y-2.5">
+                                <input type="hidden" id="pfEditId" value="">
+                                <input type="text" id="pfName" required maxlength="15" placeholder="이름 (예: 승연)" class="win-input w-full px-3 py-2 rounded-lg text-sm">
+                                <input type="text" id="pfQuote" maxlength="80" placeholder="한 줄 소개" class="win-input w-full px-3 py-2 rounded-lg text-sm">
+                                <input type="text" id="pfMood" maxlength="30" placeholder="오늘의 기분" class="win-input w-full px-3 py-2 rounded-lg text-sm">
+                                <input type="text" id="pfKeyword" maxlength="30" placeholder="키워드 / 별명" class="win-input w-full px-3 py-2 rounded-lg text-sm">
+                                <div class="bg-sky-50 border-2 border-blue-200 rounded-lg p-2.5">
+                                    <label class="block text-xs text-blue-700 font-bold mb-1">프로필 사진 (선택)</label>
+                                    <input type="file" id="pfImage" accept="image/*" class="text-xs text-blue-700 file:mr-2 file:py-1 file:px-3 file:rounded file:border-0 file:bg-blue-500 file:text-white file:font-bold">
+                                </div>
+                                <button type="submit" class="bg-blue-500 hover:bg-blue-600 text-white font-bold px-5 py-2 rounded-lg text-sm transition">
+                                    프로필 저장
+                                </button>
+                            </form>
+                        </div>
+
+                        <div class="pt-4 border-t-2 border-blue-100">
+                            <h3 class="text-lg font-bold text-blue-700 mb-3">친구들 프로필</h3>
+                            <div id="friendsProfileGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                                <p class="text-xs text-blue-400">아직 등록된 프로필이 없어요.</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- [탭 3] 일기 쓰기 -->
+                    <section id="tab-write" class="tab-panel hidden max-w-xl space-y-3">
+                        <h2 class="text-xl font-bold text-blue-700">오늘의 일기</h2>
+                        <form id="diaryForm" class="space-y-3">
+                            <input type="text" id="diaryTitle" required maxlength="50" placeholder="제목" class="win-input w-full px-3 py-2 rounded-lg text-sm">
+                            <input type="text" id="diaryMood" maxlength="20" placeholder="오늘 기분 (예: 😄)" class="win-input w-full px-3 py-2 rounded-lg text-sm">
+                            <textarea id="diaryContent" required rows="7" placeholder="오늘 무슨 일 있었어?" class="win-input w-full px-3 py-2.5 rounded-lg text-sm resize-none"></textarea>
+                            <button type="submit" class="bg-blue-500 hover:bg-blue-600 text-white font-bold px-5 py-2 rounded-lg text-sm border-2 border-blue-700">
+                                일기 올리기
+                            </button>
+                        </form>
+                    </section>
+
+                    <!-- [탭 4] 친구가 쓴 일기 (기본 열림) -->
+                    <section id="tab-view" class="tab-panel space-y-4">
+                        <div class="bg-sky-50 border-2 border-blue-200 rounded-xl p-4 flex items-center justify-between gap-2">
+                            <div>
+                                <h2 class="text-lg sm:text-xl font-bold text-blue-800">📖 친구들의 일기장</h2>
+                                <p class="text-xs text-blue-500 mt-0.5">총 <span id="diaryCountBadge" class="font-bold">0</span>개의 기록이 쌓였어요!</p>
+                            </div>
+                            <button onclick="switchTab('write')" class="bg-white hover:bg-yellow-200 text-blue-900 font-bold text-xs px-3 py-1.5 rounded-lg border-2 border-blue-400 shrink-0">
+                                + 나도 쓰기
+                            </button>
+                        </div>
+                        <div id="diaryList" class="space-y-4">
+                            <p class="text-sm font-bold text-blue-500 text-center py-12">아직 작성된 일기가 없어요! 첫 일기를 써보세요 ✏️</p>
+                        </div>
+                    </section>
+
+                    <!-- [탭 5] 노래 추천 -->
+                    <section id="tab-music" class="tab-panel hidden space-y-5">
+                        <h2 class="text-xl font-bold text-blue-700">오늘의 노래추천</h2>
+
+                        <!-- 레코드판 보관 케이스(슬리브)에서 나온 LP 플레이어 -->
+                        <div class="bg-gradient-to-r from-sky-100 via-blue-50 to-pink-50 border-2 border-blue-300 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-6 shadow-sm max-w-xl">
+                            <!-- 슬리브 + LP 묶음 -->
+                            <div class="relative flex items-center w-36 h-24 shrink-0">
+                                <!-- 회전하는 LP 레코드판 (케이스 오른쪽으로 반쯤 노출) -->
+                                <div id="lpRecord" class="lp-disc lp-spinning absolute left-11 w-[88px] h-[88px] rounded-full border-2 border-blue-900/30 shadow-md flex items-center justify-center z-0">
+                                    <div class="w-8 h-8 rounded-full bg-yellow-300 border-2 border-blue-600 flex items-center justify-center">
+                                        <div class="w-2.5 h-2.5 rounded-full bg-white border border-blue-600"></div>
+                                    </div>
+                                </div>
+                                <!-- 앞쪽 레코드판 보관 케이스(슬리브) -->
+                                <div class="relative z-10 w-24 h-24 rounded-xl bg-gradient-to-br from-blue-500 via-sky-400 to-indigo-400 border-2 border-white shadow-lg flex flex-col items-center justify-between p-2 text-white overflow-hidden">
+                                    <div class="w-full flex items-center justify-between text-[8px] font-bold opacity-90">
+                                        <span>VOL.1</span>
+                                        <span>★</span>
+                                    </div>
+                                    <div class="text-2xl drop-shadow">🎧</div>
+                                    <div class="w-full bg-white/25 rounded px-1 py-0.5 text-[8px] font-bold text-center truncate">
+                                        OUR PICK
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex-1 text-center sm:text-left min-w-0">
+                                <div class="inline-block bg-yellow-300 text-blue-950 text-[10px] font-bold px-2 py-0.5 rounded border border-blue-600 mb-1">NOW PLAYING</div>
+                                <div id="npTitle" class="text-base sm:text-lg font-bold text-blue-900 truncate">추천곡을 선택해보세요!</div>
+                                <div id="npArtist" class="text-xs text-blue-600 truncate">아래 목록에서 노래를 클릭하면 LP가 돌아가요</div>
+                                <div class="mt-2.5 flex justify-center sm:justify-start gap-2">
+                                    <button id="toggleLpBtn" type="button" class="bg-blue-500 hover:bg-blue-600 text-white font-bold text-xs px-3 py-1 rounded border border-blue-700">
+                                        ⏸️ 일시정지
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <form id="musicForm" class="bg-sky-50 border-2 border-blue-200 rounded-xl p-4 space-y-2.5 max-w-xl">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <input type="text" id="songTitle" required maxlength="40" placeholder="노래 제목" class="win-input px-3 py-2 rounded-lg text-sm">
+                                <input type="text" id="songArtist" required maxlength="30" placeholder="가수" class="win-input px-3 py-2 rounded-lg text-sm">
+                            </div>
+                            <input type="text" id="songComment" maxlength="60" placeholder="추천 이유 한 줄" class="win-input w-full px-3 py-2 rounded-lg text-sm">
+                            <button type="submit" class="bg-blue-500 hover:bg-blue-600 text-white font-bold px-4 py-1.5 rounded-lg text-xs border-2 border-blue-700">
+                                노래 추천하기
+                            </button>
+                        </form>
+                        <div id="musicList" class="space-y-2 max-w-xl">
+                            <p class="text-xs text-blue-400">아직 추천된 노래가 없어요.</p>
+                        </div>
+                    </section>
+
+                    <!-- [탭 6] 단톡방 -->
+                    <section id="tab-chat" class="tab-panel hidden flex flex-col h-full min-h-[340px]">
+                        <h2 class="text-xl font-bold text-blue-700 mb-3">단체 메신저</h2>
+                        <div id="chatMessages" class="flex-1 bg-sky-50 border-2 border-blue-200 rounded-xl p-3 sm:p-4 overflow-y-auto win-scroll space-y-2.5 max-h-[52vh]">
+                            <p class="text-xs text-blue-400">첫 메시지를 보내보세요!</p>
+                        </div>
+                        <form id="chatForm" class="mt-3 flex gap-2">
+                            <input type="text" id="chatInput" required maxlength="200" placeholder="메시지" class="win-input flex-1 px-3 py-2 rounded-lg text-sm">
+                            <button type="submit" class="bg-blue-500 hover:bg-blue-600 text-white font-bold px-5 py-2 rounded-lg text-sm border-2 border-blue-700 shrink-0">
+                                보내기
+                            </button>
+                        </form>
+                    </section>
+
+                    <!-- [탭 7] 사진첩 -->
+                    <section id="tab-album" class="tab-panel hidden space-y-4">
+                        <h2 class="text-xl font-bold text-blue-700">사진첩</h2>
+                        <form id="albumForm" class="bg-sky-50 border-2 border-blue-200 rounded-xl p-4 space-y-2.5 max-w-xl">
+                            <input type="file" id="albumFile" accept="image/*" required class="text-xs text-blue-700 file:mr-2 file:py-1.5 file:px-3 file:rounded file:border-0 file:bg-blue-500 file:text-white file:font-bold">
+                            <input type="text" id="albumCaption" maxlength="60" placeholder="사진에 넣을 문구" class="win-input w-full px-3 py-2 rounded-lg text-sm">
+                            <button type="submit" class="bg-blue-500 hover:bg-blue-600 text-white font-bold px-4 py-1.5 rounded-lg text-xs border-2 border-blue-700">
+                                사진 올리기
+                            </button>
+                        </form>
+                        <div id="albumGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <p class="text-sm text-blue-400">아직 올라온 사진이 없어요.</p>
+                        </div>
+                    </section>
+                </div>
+            </main>
+        </div>
+
+        <!-- 하단 작업 표시줄 -->
+        <footer class="taskbar-bg h-10 px-2 sm:px-3 flex items-center justify-between text-white shrink-0 z-20">
+            <div class="flex items-center gap-1.5">
+                <button id="startBtn" class="bg-gradient-to-b from-lime-400 to-green-600 hover:brightness-110 border border-white/80 rounded-md px-3 py-1 text-xs font-bold shadow flex items-center gap-1">
+                    <span>★</span> start
+                </button>
+                <button onclick="switchTab('view')" class="bg-blue-700/70 hover:bg-blue-600 border border-blue-300/60 rounded px-2.5 py-1 text-[11px] font-bold">diary</button>
+                <button onclick="switchTab('music')" class="bg-blue-700/70 hover:bg-blue-600 border border-blue-300/60 rounded px-2.5 py-1 text-[11px] font-bold">music</button>
+                <button onclick="switchTab('chat')" class="bg-blue-700/70 hover:bg-blue-600 border border-blue-300/60 rounded px-2.5 py-1 text-[11px] font-bold">chat</button>
+            </div>
+            <div id="clockDisplay" class="bg-blue-900/50 border border-blue-300/50 rounded px-2.5 py-0.5 text-[11px] font-bold"></div>
+        </footer>
+    </div>
+
+    <!-- 알림 토스트 -->
+    <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] bg-yellow-300 border-2 border-blue-700 text-blue-950 font-bold text-xs sm:text-sm px-5 py-2 rounded-full shadow-xl opacity-0 pointer-events-none transition-opacity duration-300"></div>
+
+    <!-- Firebase 연동 스크립트 -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, collection, arrayUnion } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // 환경 변수의 appId 사용 (Firestore 보안 규칙과 일치해야 저장됨)
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'minsoonhwa-2027-diary';
+        const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
+        let currentUser = null;
+        let isSubscribed = false;
+        let myName = '친구';
+        let profiles = [];
+        let diaries = [];
+        let songs = [];
+        let chats = [];
+        let albums = [];
+        let selectedSongId = null;
+        let lpPlaying = true;
+
+        const lpRecord = document.getElementById('lpRecord');
+        const toggleLpBtn = document.getElementById('toggleLpBtn');
+        if (toggleLpBtn) {
+            toggleLpBtn.addEventListener('click', () => {
+                lpPlaying = !lpPlaying;
+                lpRecord.classList.toggle('lp-spinning', lpPlaying);
+                toggleLpBtn.textContent = lpPlaying ? '⏸️ 일시정지' : '▶️ 재생';
+            });
+        }
+
+        // 커버 <-> OTT 프로필 선택 <-> 데스크톱 전환
+        const coverScreen = document.getElementById('coverScreen');
+        const profileSelectScreen = document.getElementById('profileSelectScreen');
+        const desktopScreen = document.getElementById('desktopScreen');
+        const createProfileModal = document.getElementById('createProfileModal');
+
+        function openProfileSelect() {
+            coverScreen.classList.add('opacity-0', 'pointer-events-none');
+            desktopScreen.classList.add('hidden');
+            profileSelectScreen.classList.remove('hidden');
+            renderOttProfiles();
+        }
+
+        function enterDesktopWithProfile(profile) {
+            myName = profile.name || '친구';
+            document.getElementById('topProfileBadge').textContent = myName;
+            profileSelectScreen.classList.add('hidden');
+            desktopScreen.classList.remove('hidden');
+            showToast(`${myName}님 환영해요!`);
+        }
+
+        coverScreen.addEventListener('click', openProfileSelect);
+        document.getElementById('backFromProfileSelectBtn').addEventListener('click', () => {
+            profileSelectScreen.classList.add('hidden');
+            coverScreen.classList.remove('opacity-0', 'pointer-events-none');
+        });
+        document.getElementById('topProfileBadge').addEventListener('click', openProfileSelect);
+        document.getElementById('backToCoverBtn').addEventListener('click', () => {
+            coverScreen.classList.remove('opacity-0', 'pointer-events-none');
+        });
+        document.getElementById('startBtn').addEventListener('click', () => {
+            coverScreen.classList.remove('opacity-0', 'pointer-events-none');
+        });
+
+        // 새 프로필 생성 모달 열기/닫기
+        document.getElementById('closeCreateModalBtn').addEventListener('click', () => {
+            createProfileModal.classList.add('hidden');
+            resetModalProfileForm();
+        });
+
+        function resetModalProfileForm() {
+            document.getElementById('mpfEditId').value = '';
+            document.getElementById('modalProfileForm').reset();
+            document.getElementById('modalProfileTitle').textContent = '🪪 새 프로필 만들기';
+            document.getElementById('mpfSubmitBtn').textContent = '프로필 만들고 입장하기 →';
+        }
+
+        function openEditModal(profile) {
+            document.getElementById('mpfEditId').value = profile.id;
+            document.getElementById('mpfName').value = profile.name || '';
+            document.getElementById('mpfQuote').value = profile.quote || '';
+            document.getElementById('mpfMood').value = profile.mood || '';
+            document.getElementById('mpfKeyword').value = profile.keyword || '';
+            document.getElementById('mpfImage').value = '';
+            document.getElementById('modalProfileTitle').textContent = '✏️ 프로필 수정하기';
+            document.getElementById('mpfSubmitBtn').textContent = '수정 완료하고 입장하기 →';
+            createProfileModal.classList.remove('hidden');
+        }
+
+        function renderOttProfiles() {
+            const grid = document.getElementById('ottProfileGrid');
+            if (!grid) return;
+            const cards = profiles.map(p => `
+                <div class="relative group flex flex-col items-center gap-2.5 w-24 sm:w-28">
+                    <button type="button" data-select-profile="${p.id}" class="ott-profile-btn flex flex-col items-center gap-2.5 w-full transition transform hover:scale-105">
+                        <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl border-4 border-white group-hover:border-yellow-300 shadow-xl overflow-hidden bg-sky-100 flex items-center justify-center transition">
+                            ${p.photoUrl
+                                ? `<img src="${p.photoUrl}" class="w-full h-full object-cover">`
+                                : `<span class="text-4xl sm:text-5xl">😊</span>`}
+                        </div>
+                        <span class="text-xs sm:text-sm font-bold text-white drop-shadow truncate max-w-full">${escapeHtml(p.name)}</span>
+                    </button>
+                    <button type="button" data-edit-ott="${p.id}" title="프로필 수정" class="ott-edit-btn absolute -top-2 -right-2 w-7 h-7 rounded-full bg-yellow-300 hover:bg-yellow-200 border-2 border-blue-700 text-blue-950 text-xs flex items-center justify-center shadow">
+                        ✏️
+                    </button>
+                </div>
+            `).join('');
+
+            const addBtn = `
+                <button type="button" id="openCreateProfileBtn" class="group flex flex-col items-center gap-2.5 w-24 sm:w-28 transition transform hover:scale-105">
+                    <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl border-4 border-dashed border-white/80 group-hover:border-yellow-300 bg-white/15 group-hover:bg-white/25 flex items-center justify-center text-white text-4xl font-bold shadow-lg transition">
+                        +
+                    </div>
+                    <span class="text-xs sm:text-sm font-bold text-sky-100 group-hover:text-yellow-200 drop-shadow">프로필 추가</span>
+                </button>
+            `;
+
+            grid.innerHTML = cards + addBtn;
+
+            grid.querySelectorAll('.ott-profile-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const p = profiles.find(x => x.id === btn.dataset.selectProfile);
+                    if (p) enterDesktopWithProfile(p);
+                });
+            });
+            grid.querySelectorAll('.ott-edit-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const p = profiles.find(x => x.id === btn.dataset.editOtt);
+                    if (p) openEditModal(p);
+                });
+            });
+            document.getElementById('openCreateProfileBtn').addEventListener('click', () => {
+                resetModalProfileForm();
+                createProfileModal.classList.remove('hidden');
+            });
+        }
+
+        // 모달에서 새 프로필 저장 또는 수정 후 바로 입장
+        document.getElementById('modalProfileForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            const originalText = submitBtn.textContent;
+            submitBtn.disabled = true;
+            submitBtn.textContent = '프로필 저장 중...';
+
+            try {
+                const editId = document.getElementById('mpfEditId').value.trim();
+                const existing = editId ? profiles.find(p => p.id === editId) : null;
+                const fileInput = document.getElementById('mpfImage');
+                let photoUrl = existing && existing.photoUrl ? existing.photoUrl : '';
+                if (fileInput.files && fileInput.files[0]) {
+                    photoUrl = await fileToCompressedDataUrl(fileInput.files[0], 300);
+                }
+                const name = document.getElementById('mpfName').value.trim();
+                if (!name) {
+                    showToast('이름을 입력해 주세요!');
+                    return;
+                }
+
+                // 인증이 아직 안 끝났으면 최대 5초까지 대기하며 재시도
+                if (!currentUser) {
+                    await initAuth();
+                    for (let i = 0; i < 10 && !currentUser; i++) {
+                        await new Promise(r => setTimeout(r, 400));
+                    }
+                }
+
+                if (!currentUser) {
+                    showToast('인터넷 연결 또는 서버 인증에 실패했어요. 새로고침 후 다시 시도해주세요!');
+                    return;
+                }
+
+                const profileId = editId || ('pf_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7));
+                const newProfile = {
+                    ownerUid: existing ? (existing.ownerUid || currentUser.uid) : currentUser.uid,
+                    name,
+                    quote: document.getElementById('mpfQuote').value.trim(),
+                    mood: document.getElementById('mpfMood').value.trim(),
+                    keyword: document.getElementById('mpfKeyword').value.trim(),
+                    photoUrl,
+                    updatedAt: Date.now()
+                };
+
+                // 반드시 클라우드에 저장 완료된 것을 확인한 뒤 입장
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'profiles', profileId), newProfile);
+
+                const savedProfile = { id: profileId, ...newProfile };
+                const idx = profiles.findIndex(p => p.id === profileId);
+                if (idx >= 0) {
+                    profiles[idx] = savedProfile;
+                } else {
+                    profiles.push(savedProfile);
+                }
+                renderOttProfiles();
+                renderProfiles();
+
+                resetModalProfileForm();
+                createProfileModal.classList.add('hidden');
+                enterDesktopWithProfile(savedProfile);
+                showToast(editId ? '프로필이 수정되었어요! ✅' : '프로필이 클라우드에 저장되었어요! ✅');
+            } catch (err) {
+                console.error('프로필 생성 오류:', err);
+                showToast('저장 실패: ' + (err.message || '다시 시도해 주세요'));
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = originalText;
+            }
+        });
+
+        // 탭 전환
+        window.switchTab = function(tabName) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById('tab-' + tabName).classList.remove('hidden');
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                b.classList.toggle('win-tab-active', b.dataset.tab === tabName);
+            });
+        };
+        document.querySelectorAll('[data-tab]').forEach(el => {
+            el.addEventListener('click', () => window.switchTab(el.dataset.tab));
+        });
+
+        // 시계
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clockDisplay').textContent = now.toLocaleString('ko-KR', {
+                year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
+            });
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.remove('opacity-0');
+            setTimeout(() => t.classList.add('opacity-0'), 2200);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+        }
+
+        // 이미지를 리사이즈해서 DataURL로 변환 (Firestore 1MB 제한 대응)
+        function fileToCompressedDataUrl(file, maxWidth = 480) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const scale = Math.min(1, maxWidth / img.width);
+                        const canvas = document.createElement('canvas');
+                        canvas.width = img.width * scale;
+                        canvas.height = img.height * scale;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        resolve(canvas.toDataURL('image/jpeg', 0.72));
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // 홈 Update news 렌더링
+        function renderUpdateNews() {
+            const box = document.getElementById('updateNewsList');
+            const items = [];
+            chats.slice(-3).forEach(c => items.push({ t: c.createdAt || 0, text: `[톡] ${c.authorName}: ${c.text}` }));
+            diaries.slice(0, 3).forEach(d => items.push({ t: d.createdAt || 0, text: `[일기] ${d.authorName}: ${d.title}` }));
+            songs.slice(0, 2).forEach(s => items.push({ t: s.createdAt || 0, text: `[노래] ${s.authorName}: ${s.title} - ${s.artist}` }));
+            albums.slice(0, 2).forEach(a => items.push({ t: a.createdAt || 0, text: `[사진] ${a.authorName}: ${a.caption || '새 사진 등록'}` }));
+            items.sort((a, b) => b.t - a.t);
+            if (items.length === 0) {
+                box.innerHTML = `<p class="text-sm text-blue-400">아직 새로운 소식이 없어요.</p>`;
+                return;
+            }
+            box.innerHTML = items.slice(0, 6).map(i => `
+                <div class="text-sm text-blue-900 border-b border-blue-200/70 pb-1.5 last:border-0">${escapeHtml(i.text)}</div>
+            `).join('');
+        }
+
+        // 인증
+        async function initAuth() {
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (err) { console.error(err); }
+        }
+
+        onAuthStateChanged(auth, (user) => {
+            if (!user) return;
+            currentUser = user;
+            if (myName === '친구') {
+                myName = '친구_' + user.uid.slice(0, 3);
+                document.getElementById('topProfileBadge').textContent = myName;
+            }
+            if (!isSubscribed) {
+                isSubscribed = true;
+                subscribeAll();
+            }
+        });
+
+        // 로그인 대기 없이 앱 시작과 동시에 공용 데이터 구독 시도
+        try {
+            if (!isSubscribed) {
+                isSubscribed = true;
+                subscribeAll();
+            }
+        } catch (e) {
+            console.error('초기 구독 오류:', e);
+        }
+
+        function subscribeAll() {
+            // 1. 프로필 (에러 콜백 추가로 동기화 문제 확인 가능)
+            onSnapshot(
+                collection(db, 'artifacts', appId, 'public', 'data', 'profiles'),
+                (snap) => {
+                    const loaded = [];
+                    snap.forEach(d => loaded.push({ id: d.id, ...d.data() }));
+                    loaded.sort((a, b) => (a.updatedAt || 0) - (b.updatedAt || 0));
+                    profiles = loaded;
+                    renderProfiles();
+                    renderOttProfiles();
+                },
+                (err) => {
+                    console.error('프로필 불러오기 오류:', err);
+                    showToast('프로필을 불러오지 못했어요. 새로고침 해주세요!');
+                }
+            );
+            // 2. 일기
+            onSnapshot(
+                collection(db, 'artifacts', appId, 'public', 'data', 'diaries'),
+                (snap) => {
+                    diaries = [];
+                    snap.forEach(d => diaries.push({ id: d.id, ...d.data() }));
+                    diaries.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    renderDiaries();
+                    renderUpdateNews();
+                },
+                (err) => console.error('일기 불러오기 오류:', err)
+            );
+            // 3. 노래
+            onSnapshot(
+                collection(db, 'artifacts', appId, 'public', 'data', 'music_recs'),
+                (snap) => {
+                    songs = [];
+                    snap.forEach(d => songs.push({ id: d.id, ...d.data() }));
+                    songs.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    renderMusic();
+                    renderUpdateNews();
+                },
+                (err) => console.error('노래 불러오기 오류:', err)
+            );
+            // 4. 채팅
+            onSnapshot(
+                collection(db, 'artifacts', appId, 'public', 'data', 'group_chat'),
+                (snap) => {
+                    chats = [];
+                    snap.forEach(d => chats.push({ id: d.id, ...d.data() }));
+                    chats.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+                    renderChat();
+                    renderUpdateNews();
+                },
+                (err) => console.error('채팅 불러오기 오류:', err)
+            );
+            // 5. 사진첩
+            onSnapshot(
+                collection(db, 'artifacts', appId, 'public', 'data', 'albums'),
+                (snap) => {
+                    albums = [];
+                    snap.forEach(d => albums.push({ id: d.id, ...d.data() }));
+                    albums.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    renderAlbums();
+                    renderUpdateNews();
+                },
+                (err) => console.error('사진첩 불러오기 오류:', err)
+            );
+        }
+
+        // 프로필 저장 & 렌더링
+        function renderProfiles() {
+            const grid = document.getElementById('friendsProfileGrid');
+            if (profiles.length === 0) {
+                grid.innerHTML = `<p class="text-xs text-blue-400">아직 등록된 프로필이 없어요.</p>`;
+                return;
+            }
+            grid.innerHTML = profiles.map(p => `
+                <div class="bg-sky-50 border-2 border-blue-200 rounded-xl overflow-hidden shadow-sm">
+                    ${p.photoUrl ? `<img src="${p.photoUrl}" class="w-full h-44 object-cover bg-blue-100">` : `<div class="w-full h-28 bg-blue-100 flex items-center justify-center text-4xl">🪪</div>`}
+                    <div class="p-3 space-y-1">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="font-bold text-lg text-blue-900 truncate">${escapeHtml(p.name)}</div>
+                            <button type="button" data-edit-profile="${p.id}" class="edit-profile-btn shrink-0 text-[11px] bg-yellow-300 hover:bg-yellow-200 text-blue-950 font-bold px-2 py-0.5 rounded border border-blue-600">✏️ 수정</button>
+                        </div>
+                        ${p.quote ? `<div class="text-xs text-blue-600">${escapeHtml(p.quote)}</div>` : ''}
+                        ${p.mood ? `<div class="text-xs font-bold text-blue-800">TODAY IS ${escapeHtml(p.mood)}</div>` : ''}
+                        ${p.keyword ? `<div class="inline-block mt-1 px-2 py-0.5 bg-yellow-200 border border-blue-300 rounded text-[11px] text-blue-900">${escapeHtml(p.keyword)}</div>` : ''}
+                    </div>
+                </div>
+            `).join('');
+
+            grid.querySelectorAll('.edit-profile-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const p = profiles.find(x => x.id === btn.dataset.editProfile);
+                    if (!p) return;
+                    document.getElementById('pfEditId').value = p.id;
+                    document.getElementById('pfName').value = p.name || '';
+                    document.getElementById('pfQuote').value = p.quote || '';
+                    document.getElementById('pfMood').value = p.mood || '';
+                    document.getElementById('pfKeyword').value = p.keyword || '';
+                    document.getElementById('pfImage').value = '';
+                    document.getElementById('profileFormHeading').textContent = `프로필 수정 (${p.name})`;
+                    document.getElementById('cancelEditProfileBtn').classList.remove('hidden');
+                    document.getElementById('pfName').focus();
+                });
+            });
+        }
+
+        document.getElementById('cancelEditProfileBtn').addEventListener('click', () => {
+            document.getElementById('pfEditId').value = '';
+            document.getElementById('profileForm').reset();
+            document.getElementById('profileFormHeading').textContent = '프로필 만들기';
+            document.getElementById('cancelEditProfileBtn').classList.add('hidden');
+        });
+
+        document.getElementById('profileForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser) {
+                showToast('서버 연결 중이에요. 잠시 후 다시 시도해주세요!');
+                return;
+            }
+            const editId = document.getElementById('pfEditId').value.trim();
+            const targetId = editId || currentUser.uid;
+            const existing = profiles.find(p => p.id === targetId);
+            const fileInput = document.getElementById('pfImage');
+            let photoUrl = existing && existing.photoUrl ? existing.photoUrl : '';
+            if (fileInput.files && fileInput.files[0]) {
+                photoUrl = await fileToCompressedDataUrl(fileInput.files[0], 420);
+            }
+            const name = document.getElementById('pfName').value.trim();
+            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'profiles', targetId), {
+                ownerUid: existing ? (existing.ownerUid || currentUser.uid) : currentUser.uid,
+                name,
+                quote: document.getElementById('pfQuote').value.trim(),
+                mood: document.getElementById('pfMood').value.trim(),
+                keyword: document.getElementById('pfKeyword').value.trim(),
+                photoUrl,
+                updatedAt: Date.now()
+            });
+            myName = name;
+            document.getElementById('topProfileBadge').textContent = myName;
+            document.getElementById('pfEditId').value = '';
+            document.getElementById('profileFormHeading').textContent = '프로필 만들기';
+            document.getElementById('cancelEditProfileBtn').classList.add('hidden');
+            e.target.reset();
+            showToast(editId ? '프로필이 수정되었어요! ✅' : '프로필이 저장되었어요!');
+        });
+
+        // 일기 렌더링 & 저장
+        function renderDiaries() {
+            const countBadge = document.getElementById('diaryCountBadge');
+            if (countBadge) countBadge.textContent = diaries.length;
+            const container = document.getElementById('diaryList');
+            if (diaries.length === 0) {
+                container.innerHTML = `<p class="text-sm font-bold text-blue-500 text-center py-12">아직 작성된 일기가 없어요! 첫 일기를 써보세요 ✏️</p>`;
+                return;
+            }
+            container.innerHTML = diaries.map(d => {
+                const isMine = currentUser && d.authorId === currentUser.uid;
+                const likes = d.likes || [];
+                const isLiked = currentUser && likes.includes(currentUser.uid);
+                const comments = (d.comments || []).map(c => `
+                    <div class="bg-white border border-blue-200 px-2.5 py-1.5 rounded text-xs text-blue-900">
+                        <span class="font-bold text-blue-700">${escapeHtml(c.authorName)}:</span> ${escapeHtml(c.text)}
+                    </div>
+                `).join('');
+                return `
+                <article class="bg-sky-50 border-2 border-blue-200 rounded-xl p-4 space-y-2.5">
+                    <div class="flex items-center justify-between text-xs text-blue-500">
+                        <span><b class="text-blue-900">${escapeHtml(d.authorName)}</b> ${d.mood ? `· ${escapeHtml(d.mood)}` : ''}</span>
+                        ${isMine ? `<button data-del-diary="${d.id}" class="del-diary text-red-500 hover:underline font-bold">삭제</button>` : ''}
+                    </div>
+                    <h3 class="font-bold text-lg text-blue-800">${escapeHtml(d.title)}</h3>
+                    <p class="text-sm text-blue-950 whitespace-pre-wrap">${escapeHtml(d.content)}</p>
+                    <button data-like-diary="${d.id}" class="like-diary text-xs px-2.5 py-1 rounded border-2 font-bold ${isLiked ? 'bg-pink-100 border-pink-400 text-pink-600' : 'bg-white border-blue-300 text-blue-600'}">
+                        ${isLiked ? '❤️' : '🤍'} ${likes.length}
+                    </button>
+                    <div class="space-y-1">${comments}</div>
+                    <form data-comment-diary="${d.id}" class="comment-form flex gap-2">
+                        <input type="text" required placeholder="댓글 달기..." class="win-input flex-1 px-2.5 py-1 rounded text-xs">
+                        <button type="submit" class="bg-blue-500 text-white font-bold px-3 py-1 rounded text-xs">등록</button>
+                    </form>
+                </article>`;
+            }).join('');
+
+            container.querySelectorAll('.del-diary').forEach(b => b.addEventListener('click', async e => {
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'diaries', e.currentTarget.dataset.delDiary));
+            }));
+            container.querySelectorAll('.like-diary').forEach(b => b.addEventListener('click', async e => {
+                const id = e.currentTarget.dataset.likeDiary;
+                const target = diaries.find(x => x.id === id);
+                if (!target) return;
+                let likes = target.likes || [];
+                likes = likes.includes(currentUser.uid) ? likes.filter(u => u !== currentUser.uid) : [...likes, currentUser.uid];
+                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'diaries', id), { likes });
+            }));
+            container.querySelectorAll('.comment-form').forEach(f => f.addEventListener('submit', async e => {
+                e.preventDefault();
+                const id = e.currentTarget.dataset.commentDiary;
+                const input = e.currentTarget.querySelector('input');
+                const text = input.value.trim();
+                if (!text) return;
+                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'diaries', id), {
+                    comments: arrayUnion({ authorName: myName, text, createdAt: Date.now() })
+                });
+                input.value = '';
+            }));
+        }
+
+        document.getElementById('diaryForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser) return;
+            await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'diaries'), {
+                authorId: currentUser.uid,
+                authorName: myName,
+                mood: document.getElementById('diaryMood').value.trim(),
+                title: document.getElementById('diaryTitle').value.trim(),
+                content: document.getElementById('diaryContent').value.trim(),
+                likes: [],
+                comments: [],
+                createdAt: Date.now()
+            });
+            e.target.reset();
+            showToast('일기를 올렸어요!');
+            window.switchTab('view');
+        });
+
+        // 노래 추천 렌더링 & 저장
+        function renderMusic() {
+            const box = document.getElementById('musicList');
+            if (songs.length === 0) {
+                box.innerHTML = `<p class="text-xs text-blue-400">아직 추천된 노래가 없어요.</p>`;
+                return;
+            }
+            const activeSong = songs.find(s => s.id === selectedSongId) || songs[0];
+            if (activeSong) {
+                selectedSongId = activeSong.id;
+                document.getElementById('npTitle').textContent = activeSong.title;
+                document.getElementById('npArtist').textContent = `${activeSong.artist} · 추천: ${activeSong.authorName}`;
+            }
+            box.innerHTML = songs.map(s => {
+                const likes = s.likes || [];
+                const isLiked = currentUser && likes.includes(currentUser.uid);
+                const isSelected = activeSong && s.id === activeSong.id;
+                return `
+                <div data-select-song="${s.id}" class="song-card cursor-pointer border-2 rounded-lg p-3 flex items-center justify-between gap-2 transition ${isSelected ? 'bg-yellow-100 border-blue-500 shadow-sm' : 'bg-sky-50 border-blue-200 hover:bg-blue-50'}">
+                    <div>
+                        <div class="font-bold text-sm text-blue-900">💿 ${escapeHtml(s.title)} <span class="text-blue-500 font-normal">- ${escapeHtml(s.artist)}</span></div>
+                        ${s.comment ? `<div class="text-xs text-blue-700 mt-0.5">"${escapeHtml(s.comment)}"</div>` : ''}
+                        <div class="text-[10px] text-blue-400 mt-0.5">추천: ${escapeHtml(s.authorName)}</div>
+                    </div>
+                    <button data-like-song="${s.id}" class="like-song shrink-0 text-xs px-2.5 py-1 rounded border-2 font-bold ${isLiked ? 'bg-pink-100 border-pink-400 text-pink-600' : 'bg-white border-blue-300 text-blue-600'}">
+                        ${isLiked ? '💖' : '🤍'} ${likes.length}
+                    </button>
+                </div>`;
+            }).join('');
+            box.querySelectorAll('.song-card').forEach(card => card.addEventListener('click', (e) => {
+                if (e.target.closest('.like-song')) return;
+                selectedSongId = card.dataset.selectSong;
+                lpPlaying = true;
+                if (lpRecord) lpRecord.classList.add('lp-spinning');
+                if (toggleLpBtn) toggleLpBtn.textContent = '⏸️ 일시정지';
+                renderMusic();
+            }));
+            box.querySelectorAll('.like-song').forEach(b => b.addEventListener('click', async e => {
+                const id = e.currentTarget.dataset.likeSong;
+                const target = songs.find(x => x.id === id);
+                if (!target) return;
+                let likes = target.likes || [];
+                likes = likes.includes(currentUser.uid) ? likes.filter(u => u !== currentUser.uid) : [...likes, currentUser.uid];
+                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'music_recs', id), { likes });
+            }));
+        }
+
+        document.getElementById('musicForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser) return;
+            await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'music_recs'), {
+                authorId: currentUser.uid,
+                authorName: myName,
+                title: document.getElementById('songTitle').value.trim(),
+                artist: document.getElementById('songArtist').value.trim(),
+                comment: document.getElementById('songComment').value.trim(),
+                likes: [],
+                createdAt: Date.now()
+            });
+            e.target.reset();
+            showToast('노래가 등록되었어요!');
+        });
+
+        // 단톡방 렌더링 & 전송
+        function renderChat() {
+            const box = document.getElementById('chatMessages');
+            if (chats.length === 0) {
+                box.innerHTML = `<p class="text-xs text-blue-400">첫 메시지를 보내보세요!</p>`;
+                return;
+            }
+            box.innerHTML = chats.map(c => {
+                const isMine = currentUser && c.authorId === currentUser.uid;
+                const time = c.createdAt ? new Date(c.createdAt).toLocaleString('ko-KR', { month:'long', day:'numeric', hour:'2-digit', minute:'2-digit' }) : '';
+                return `
+                <div class="flex flex-col ${isMine ? 'items-end' : 'items-start'} text-sm">
+                    <div class="text-[11px] text-blue-500 mb-0.5">${isMine ? `${time} · 나` : `${escapeHtml(c.authorName)} · ${time}`}</div>
+                    <div class="max-w-[80%] border-2 rounded-xl px-3 py-1.5 text-blue-950 break-words shadow-sm ${isMine ? 'bg-yellow-200 border-yellow-400 rounded-tr-none' : 'bg-white border-blue-200 rounded-tl-none'}">${escapeHtml(c.text)}</div>
+                </div>`;
+            }).join('');
+            box.scrollTop = box.scrollHeight;
+        }
+
+        document.getElementById('chatForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser) return;
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+            if (!text) return;
+            await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'group_chat'), {
+                authorId: currentUser.uid,
+                authorName: myName,
+                text,
+                createdAt: Date.now()
+            });
+            input.value = '';
+        });
+
+        // 사진첩 렌더링 & 업로드
+        function renderAlbums() {
+            const grid = document.getElementById('albumGrid');
+            if (albums.length === 0) {
+                grid.innerHTML = `<p class="text-sm text-blue-400">아직 올라온 사진이 없어요.</p>`;
+                return;
+            }
+            grid.innerHTML = albums.map(a => `
+                <div class="bg-sky-50 border-2 border-blue-200 rounded-xl overflow-hidden shadow-sm">
+                    <img src="${a.photoUrl}" class="w-full h-48 object-cover">
+                    <div class="p-2.5 text-xs">
+                        <div class="text-blue-900 font-bold">${escapeHtml(a.caption || '')}</div>
+                        <div class="text-blue-500 mt-0.5">by ${escapeHtml(a.authorName)}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        document.getElementById('albumForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser) return;
+            const file = document.getElementById('albumFile').files[0];
+            if (!file) return;
+            const photoUrl = await fileToCompressedDataUrl(file, 520);
+            await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'albums'), {
+                authorId: currentUser.uid,
+                authorName: myName,
+                caption: document.getElementById('albumCaption').value.trim(),
+                photoUrl,
+                createdAt: Date.now()
+            });
+            e.target.reset();
+            showToast('사진이 올라갔어요! 🖼️');
+        });
+
+        // 초대 링크 복사
+        document.getElementById('inviteBtn').addEventListener('click', () => {
+            const temp = document.createElement('input');
+            temp.value = window.location.href;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('초대 링크가 복사되었어요!');
+        });
+
+        initAuth();
+    </script>
+</body>
 </html>
