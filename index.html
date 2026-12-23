@@ -472,12 +472,34 @@
         import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, collection, arrayUnion } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
+        // GitHub Pages에서 다른 폰과 공유하려면 본인 Firebase 콘솔의 config를 아래에 넣으세요.
+        const GITHUB_FIREBASE_CONFIG = null;
+
         // 환경 변수의 appId 사용 (Firestore 보안 규칙과 일치해야 저장됨)
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'minsoonhwa-2027-diary';
-        const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
-        const auth = getAuth(app);
+        let firebaseConfig = GITHUB_FIREBASE_CONFIG;
+        if (!firebaseConfig && typeof __firebase_config !== 'undefined' && __firebase_config) {
+            try {
+                firebaseConfig = JSON.parse(__firebase_config);
+            } catch (e) {
+                firebaseConfig = null;
+            }
+        }
+
+        let app = null;
+        let db = null;
+        let auth = null;
+        const isCloudEnabled = !!(firebaseConfig && firebaseConfig.apiKey && firebaseConfig.projectId);
+
+        if (isCloudEnabled) {
+            try {
+                app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+            } catch (e) {
+                console.error('Firebase 초기화 실패:', e);
+            }
+        }
 
         let currentUser = null;
         let isSubscribed = false;
@@ -631,21 +653,16 @@
                 }
 
                 // 인증이 아직 안 끝났으면 최대 5초까지 대기하며 재시도
-                if (!currentUser) {
+                if (isCloudEnabled && auth && !currentUser) {
                     await initAuth();
                     for (let i = 0; i < 10 && !currentUser; i++) {
                         await new Promise(r => setTimeout(r, 400));
                     }
                 }
 
-                if (!currentUser) {
-                    showToast('인터넷 연결 또는 서버 인증에 실패했어요. 새로고침 후 다시 시도해주세요!');
-                    return;
-                }
-
                 const profileId = editId || ('pf_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7));
                 const newProfile = {
-                    ownerUid: existing ? (existing.ownerUid || currentUser.uid) : currentUser.uid,
+                    ownerUid: existing ? (existing.ownerUid || currentUser?.uid || 'local') : (currentUser?.uid || 'local'),
                     name,
                     quote: document.getElementById('mpfQuote').value.trim(),
                     mood: document.getElementById('mpfMood').value.trim(),
@@ -654,8 +671,10 @@
                     updatedAt: Date.now()
                 };
 
-                // 반드시 클라우드에 저장 완료된 것을 확인한 뒤 입장
-                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'profiles', profileId), newProfile);
+                if (isCloudEnabled && db && currentUser) {
+                    // 반드시 클라우드에 저장 완료된 것을 확인한 뒤 입장
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'profiles', profileId), newProfile);
+                }
 
                 const savedProfile = { id: profileId, ...newProfile };
                 const idx = profiles.findIndex(p => p.id === profileId);
@@ -670,7 +689,11 @@
                 resetModalProfileForm();
                 createProfileModal.classList.add('hidden');
                 enterDesktopWithProfile(savedProfile);
-                showToast(editId ? '프로필이 수정되었어요! ✅' : '프로필이 클라우드에 저장되었어요! ✅');
+                showToast(
+                    isCloudEnabled && currentUser
+                        ? (editId ? '프로필이 수정되었어요! ✅' : '프로필이 클라우드에 저장되었어요! ✅')
+                        : '임시 모드로 입장했어요! (다른 폰 공유는 Firebase 설정 필요)'
+                );
             } catch (err) {
                 console.error('프로필 생성 오류:', err);
                 showToast('저장 실패: ' + (err.message || '다시 시도해 주세요'));
@@ -755,6 +778,7 @@
 
         // 인증
         async function initAuth() {
+            if (!isCloudEnabled || !auth) return;
             try {
                 if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
                     await signInWithCustomToken(auth, __initial_auth_token);
@@ -764,30 +788,35 @@
             } catch (err) { console.error(err); }
         }
 
-        onAuthStateChanged(auth, (user) => {
-            if (!user) return;
-            currentUser = user;
-            if (myName === '친구') {
-                myName = '친구_' + user.uid.slice(0, 3);
-                document.getElementById('topProfileBadge').textContent = myName;
-            }
-            if (!isSubscribed) {
-                isSubscribed = true;
-                subscribeAll();
-            }
-        });
+        if (isCloudEnabled && auth) {
+            onAuthStateChanged(auth, (user) => {
+                if (!user) return;
+                currentUser = user;
+                if (myName === '친구') {
+                    myName = '친구_' + user.uid.slice(0, 3);
+                    document.getElementById('topProfileBadge').textContent = myName;
+                }
+                if (!isSubscribed) {
+                    isSubscribed = true;
+                    subscribeAll();
+                }
+            });
+        }
 
-        // 로그인 대기 없이 앱 시작과 동시에 공용 데이터 구독 시도
-        try {
-            if (!isSubscribed) {
-                isSubscribed = true;
-                subscribeAll();
+        // 클라우드가 연결된 경우에만 공용 데이터 구독 시도
+        if (isCloudEnabled && db) {
+            try {
+                if (!isSubscribed) {
+                    isSubscribed = true;
+                    subscribeAll();
+                }
+            } catch (e) {
+                console.error('초기 구독 오류:', e);
             }
-        } catch (e) {
-            console.error('초기 구독 오류:', e);
         }
 
         function subscribeAll() {
+            if (!isCloudEnabled || !db) return;
             // 1. 프로필 (에러 콜백 추가로 동기화 문제 확인 가능)
             onSnapshot(
                 collection(db, 'artifacts', appId, 'public', 'data', 'profiles'),
